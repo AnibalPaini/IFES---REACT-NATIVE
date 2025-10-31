@@ -13,7 +13,7 @@ const Login = () => {
       <Form title="Iniciar sesión" onSubmit={handlerLogin}>
         <Image
           style={styles.image}
-          source={require("../../assets/images/icon.png")}
+          source={require("../assets/images/icon.png")}
         />
         <TextInput style={styles.input} placeholder="Correo electrónico" />
         <TextInput

@@ -1,33 +1,55 @@
-import React from "react";
-import { StyleSheet, Text, TextInput, View, Image, ToastAndroid } from "react-native";
 import Form from "@/components/Form";
+import { Link, router } from "expo-router";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import React, { useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { auth } from "../firebase/config";
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
   const handlerLogin = () => {
-    ToastAndroid.show("Inicio correcto", ToastAndroid.SHORT);
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        // Signed in
+        const user = userCredential.user;
+        router.replace("/");
+        console.log(user);
+
+        console.log("Logeado correctamente");
+
+        // ...
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        console.log(errorCode, errorMessage);
+      });
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Sistema de registro de alumnos.</Text>
-      <Form title="Iniciar sesión" onSubmit={handlerLogin}>
-        <Image
-          style={styles.image}
-          source={require("../assets/images/icon.png")}
+      <Text style={styles.title}>Sistema Tienda-Web</Text>
+      <Form title="Iniciar sesión" onSubmit={handlerLogin} buttonText="Iniciar sesión">
+        <TextInput
+          style={styles.input}
+          placeholder="Correo electrónico"
+          onChangeText={setEmail}
         />
-        <TextInput style={styles.input} placeholder="Correo electrónico" />
         <TextInput
           secureTextEntry={true}
           style={styles.input}
           placeholder="Contraseña"
+          onChangeText={setPassword}
         />
+        <Link href="/register">¿No tienes una cuenta? Regístrate</Link>
       </Form>
     </View>
   );
 };
 
 export default Login;
-
 
 const styles = StyleSheet.create({
   container: {
@@ -49,11 +71,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginBottom: 10,
     paddingHorizontal: 10,
-    width: 250,
-  },
-  image:{
-    width:100,
-    height:100,
-    marginBottom:20,
+    width: "100%",
   }
 });

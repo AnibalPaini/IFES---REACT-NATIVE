@@ -5,16 +5,17 @@ interface FormProps {
   title: string;
   children?: React.ReactNode;
   onSubmit?: () => void;
+  buttonText: string;
 }
 
-const Form: React.FC<FormProps> = ({ title, children, onSubmit }) => {
+const Form: React.FC<FormProps> = ({ title, children, onSubmit, buttonText }) => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{title}</Text>
       <View style={styles.formContainer}>
         {children}
       </View>
-      <Button  title="Enviar" onPress={onSubmit} />
+      <Button title={buttonText} onPress={onSubmit} />
     </View>
   );
 };

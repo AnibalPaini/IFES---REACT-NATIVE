@@ -3,12 +3,13 @@ import { StyleSheet, TextInput, View, Text  } from "react-native";
 
 type InputProps = {
   value?: string;
-  onChange?: (text: string) => void;
+  onChangeText?: (text: string) => void;
   placeholder?: string;
   label?: string;
+  password?: boolean;
 };
 
-const Input: React.FC<InputProps> = ({ value, onChange, placeholder, label, ...rest }) => {
+const Input: React.FC<InputProps> = ({ value, onChangeText, placeholder, label, password, ...rest }) => {
   return (
     <View>
       {label && <Text style={styles.label}>{label}</Text>}
@@ -16,7 +17,8 @@ const Input: React.FC<InputProps> = ({ value, onChange, placeholder, label, ...r
         style={styles.input}
         placeholder={placeholder}
         value={value}
-        onChangeText={onChange}
+        onChangeText={onChangeText}
+        secureTextEntry={password}
         {...rest}
       />
     </View>

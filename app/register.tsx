@@ -3,7 +3,7 @@ import Input from "@/components/Input";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { addDoc, collection, doc, setDoc } from "firebase/firestore";
 import React, { useState } from "react";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, Alert } from "react-native";
 import { auth, db } from "../firebase/config";
 import { Link, router } from "expo-router";
 
@@ -13,6 +13,10 @@ const Register = () => {
   const [passwordConfirm, setPasswordConfirm] = useState("");
 
   const handlerRegister = (email: string, password: string) => {
+    if (password !== passwordConfirm) {
+      Alert.alert("Las contraseñas no coinciden");
+      return;
+    }
     createUserWithEmailAndPassword(auth, email, password)
       .then(async (userCredential) => {
         //Alerta de exito
@@ -26,7 +30,6 @@ const Register = () => {
           productoId: "",
           cantidad: 0,
         });
-        console.log("Usuario registrado y guardado en Firestore");
         router.replace("/login");
       })
       .catch((error) => {

@@ -6,6 +6,7 @@ import { auth, db } from "../../firebase/config";
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState<ICart[]>([]);
+
   useEffect(() => {
     const fetchCartItems = async () => {
       try {
@@ -51,7 +52,9 @@ const Cart = () => {
         return;
       }
       
+
       for (const item of cartItems) {
+        if(!item.id) return Alert.alert("Error", "Producto no encontrado");
         const productoRef = doc(db, "productos", item.id);
         const productoSnap = await getDoc(productoRef);
 
@@ -65,14 +68,15 @@ const Cart = () => {
         }
       }
 
-      // 🧹 Vaciar carrito después de la compra
+      // Vaciar carrito después de la compra
       for (const item of cartItems) {
+        if(!item.id) return Alert.alert("Error", "Producto no encontrado");
         const itemRef = doc(db, "usuarios", userId, "carrito", item.id);
         await deleteDoc(itemRef);
       }
 
-      setCartItems([]); // Limpia el estado local
-      console.log("Compra finalizada con éxito");
+      setCartItems([]); 
+      Alert.alert("Compra finalizada con éxito");
     } catch (error) {
       console.error("Error al finalizar la compra:", error);
     }

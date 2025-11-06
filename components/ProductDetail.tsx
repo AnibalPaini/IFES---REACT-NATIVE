@@ -1,6 +1,14 @@
 import { auth, db } from "@/firebase/config";
 import { IProductos } from "@/types/IProductos";
-import { doc, getDoc, increment, setDoc, updateDoc } from "firebase/firestore";
+import { Ionicons } from "@expo/vector-icons";
+import {
+  deleteDoc,
+  doc,
+  getDoc,
+  increment,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
 import React, { useState } from "react";
 import {
   Alert,
@@ -15,11 +23,16 @@ import {
 type ProductDetailProps = {
   producto: IProductos;
   onClose?: () => void;
+  isAdmin?: boolean;
 };
 
-const ProductDetail: React.FC<ProductDetailProps> = ({ producto, onClose }) => {
+const ProductDetail: React.FC<ProductDetailProps> = ({
+  producto,
+  onClose,
+  isAdmin = false,
+}) => {
   const [cantidad, setCantidad] = useState<number>(1);
-  const { nombre, descripcion, precio, stock, categoria, image } = producto;
+  const { nombre, descripcion, precio, stock, categoria, image, id } = producto;
 
   const incrementar = () => {
     if (cantidad < stock) {
@@ -42,8 +55,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ producto, onClose }) => {
     try {
       const userId = auth.currentUser?.uid;
       if (!userId) throw new Error("Usuario no autenticado");
+      if (!id) throw new Error("Producto sin id");
 
-      const productoRef = doc(db, "usuarios", userId, "carrito", producto.id);
+      const productoRef = doc(db, "usuarios", userId, "carrito", id);
       const docSnap = await getDoc(productoRef);
 
       if (docSnap.exists()) {
@@ -60,6 +74,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ producto, onClose }) => {
           image: producto.image,
         });
       }
+      if (onClose) {
+        onClose();
+      }
 
       console.log("✅ Producto agregado/actualizado en el carrito");
     } catch (error) {
@@ -67,9 +84,52 @@ const ProductDetail: React.FC<ProductDetailProps> = ({ producto, onClose }) => {
     }
   };
 
+  const eliminarProducto = async () => {
+    Alert.alert(
+      "Eliminar producto",
+      "¿Estás seguro de que deseas eliminar este producto?",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              if (!id) throw new Error("Producto sin id");
+
+              const productoRef = doc(db, "productos", id);
+              await deleteDoc(productoRef);
+
+              Alert.alert("Éxito", "Producto eliminado correctamente");
+              if (onClose) {
+                onClose();
+              }
+            } catch (error) {
+              console.error("❌ Error al eliminar producto:", error);
+              Alert.alert("Error", "No se pudo eliminar el producto");
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.content}>
+        {/* Botón eliminar - Solo visible para admins */}
+        {isAdmin && (
+          <TouchableOpacity
+            style={styles.deleteButton}
+            onPress={eliminarProducto}
+          >
+            <Ionicons name="trash-outline" size={24} color="#EF4444" />
+          </TouchableOpacity>
+        )}
+
         {/* Imagen del producto */}
         {image ? (
           <Image source={{ uri: image }} style={styles.productImage} />
@@ -156,6 +216,24 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: 40,
+    position: "relative",
+  },
+  deleteButton: {
+    position: "absolute",
+    top: 20,
+    right: 20,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 5,
   },
   productImage: {
     width: "100%",

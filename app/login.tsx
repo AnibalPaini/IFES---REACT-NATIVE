@@ -2,8 +2,9 @@ import Form from "@/components/Form";
 import { Link, router } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
-import { auth } from "../firebase/config";
+import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { auth, db } from "../firebase/config";
+import { getDoc, collection } from "firebase/firestore";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -15,17 +16,13 @@ const Login = () => {
         // Signed in
         const user = userCredential.user;
         router.replace("/");
-        console.log(user);
-
-        console.log("Logeado correctamente");
-
         // ...
       })
       .catch((error) => {
         const errorCode = error.code;
         const errorMessage = error.message;
-        console.log(errorCode, errorMessage);
-      });
+        Alert.alert("Error al iniciar sesión", errorMessage);
+      })
   };
 
   return (
@@ -45,6 +42,7 @@ const Login = () => {
         />
         <Link href="/register">¿No tienes una cuenta? Regístrate</Link>
       </Form>
+      <Button title="Iniciar sesión rápido" onPress={()=>{setEmail("test@gmail.com"); setPassword("123456"); handlerLogin()}} />
     </View>
   );
 };

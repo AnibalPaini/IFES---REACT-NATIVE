@@ -1,10 +1,10 @@
 import ProductDetail from "@/components/ProductDetail";
 import Producto from "@/components/Producto";
-import { db } from "@/firebase/config";
+import { auth, db } from "@/firebase/config";
 import { IProductos } from "@/types/IProductos";
-import { router } from "expo-router";
-import { collection, getDocs } from "firebase/firestore";
-import React, { useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { collection, doc, getDoc, getDocs } from "firebase/firestore";
+import React, { useCallback, useState } from "react";
 import {
   Modal,
   ScrollView,
@@ -20,9 +20,11 @@ const Productos = () => {
     null
   );
   const [modalVisible, setModalVisible] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const user = auth.currentUser;
 
-  useEffect(() => {
-    const fetchProductos = async () => {
+  const fetchProductos = useCallback(async () => {
+    try {
       const productosCollection = collection(db, "productos");
       const productosSnapshot = await getDocs(productosCollection);
 
@@ -30,13 +32,38 @@ const Productos = () => {
         id: doc.id, //Guarda el ID del documento
         ...doc.data(),
       })) as IProductos[];
-
-      console.log(productosList);
       setProductos(productosList);
-    };
+    } catch (error) {
+      console.error("Error al cargar productos:", error);
+    }
+  }, [user]);
 
-    fetchProductos();
-  }, []);
+  const fetchUserRole = useCallback(async () => {
+    if (!user) return;
+
+    try {
+      const userRef = doc(db, "usuarios", user.uid);
+
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+        setIsAdmin(userData.admin === true);
+      } else {
+        console.log("El documento del usuario no existe en Firestore.");
+      }
+    } catch (error) {
+      console.error("Error al verificar rol del usuario:", error);
+    }
+  }, [user]);
+
+  // Se ejecuta cada vez que la pantalla se enfoca
+  useFocusEffect(
+    useCallback(() => {
+      fetchProductos();
+      fetchUserRole();
+    }, [fetchProductos, fetchUserRole])
+  );
 
   const handleProductoPress = (producto: IProductos) => {
     setSelectedProducto(producto);
@@ -73,13 +100,14 @@ const Productos = () => {
           <Text style={styles.emptyText}>No hay productos disponibles</Text>
         )}
       </ScrollView>
-
-      <TouchableOpacity
-        style={styles.addButton}
-        onPress={() => router.replace("/postProduct")}
-      >
-        <Text style={styles.addButtonText}>+ Agregar Producto</Text>
-      </TouchableOpacity>
+      {isAdmin && (
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => router.replace("/postProduct")}
+        >
+          <Text style={styles.addButtonText}>+ Agregar Producto</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Modal de detalle del producto */}
       <Modal
@@ -101,6 +129,7 @@ const Productos = () => {
             <ProductDetail
               producto={selectedProducto}
               onClose={handleCloseModal}
+              isAdmin={isAdmin}
             />
           )}
         </View>

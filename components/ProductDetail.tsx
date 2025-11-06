@@ -24,12 +24,14 @@ type ProductDetailProps = {
   producto: IProductos;
   onClose?: () => void;
   isAdmin?: boolean;
+  onProductDeleted?: () => void;
 };
 
 const ProductDetail: React.FC<ProductDetailProps> = ({
   producto,
   onClose,
   isAdmin = false,
+  onProductDeleted,
 }) => {
   const [cantidad, setCantidad] = useState<number>(1);
   const { nombre, descripcion, precio, stock, categoria, image, id } = producto;
@@ -104,6 +106,12 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               await deleteDoc(productoRef);
 
               Alert.alert("Éxito", "Producto eliminado correctamente");
+
+              // Notificar al componente padre que se eliminó el producto
+              if (onProductDeleted) {
+                onProductDeleted();
+              }
+
               if (onClose) {
                 onClose();
               }

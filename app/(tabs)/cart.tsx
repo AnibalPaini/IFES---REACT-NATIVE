@@ -1,11 +1,26 @@
 import { ICart } from "@/types/ICart";
-import { collection, deleteDoc, getDocs, getDoc, doc, updateDoc } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  updateDoc,
+} from "firebase/firestore";
 import React, { useEffect, useState } from "react";
-import { Alert, Button, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { auth, db } from "../../firebase/config";
 
 const Cart = () => {
   const [cartItems, setCartItems] = useState<ICart[]>([]);
+  const [total, setTotal] = useState<number>(0);
 
   useEffect(() => {
     const fetchCartItems = async () => {
@@ -17,8 +32,14 @@ const Cart = () => {
         const cartList = cartSnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
-        }));
+        })) as ICart[];
         setCartItems(cartList);
+
+        let sumaTotal = 0;
+        for (const item of cartList) {
+          sumaTotal += (item.cantidad || 0) * (item.precio || 0);
+        }
+        setTotal(sumaTotal);
       } catch (error) {
         console.error("Error al obtener los productos del carrito:", error);
       }
@@ -51,10 +72,9 @@ const Cart = () => {
         Alert.alert("Tu carrito está vacío");
         return;
       }
-      
 
       for (const item of cartItems) {
-        if(!item.id) return Alert.alert("Error", "Producto no encontrado");
+        if (!item.id) return Alert.alert("Error", "Producto no encontrado");
         const productoRef = doc(db, "productos", item.id);
         const productoSnap = await getDoc(productoRef);
 
@@ -70,12 +90,12 @@ const Cart = () => {
 
       // Vaciar carrito después de la compra
       for (const item of cartItems) {
-        if(!item.id) return Alert.alert("Error", "Producto no encontrado");
+        if (!item.id) return Alert.alert("Error", "Producto no encontrado");
         const itemRef = doc(db, "usuarios", userId, "carrito", item.id);
         await deleteDoc(itemRef);
       }
 
-      setCartItems([]); 
+      setCartItems([]);
       Alert.alert("Compra finalizada con éxito");
     } catch (error) {
       console.error("Error al finalizar la compra:", error);
@@ -111,19 +131,35 @@ const Cart = () => {
             </View>
           </View>
         ))}
-        {cartItems.length === 0 ? (
-          <Text
-            style={{ textAlign: "center", marginTop: 20, color: "#6b7280" }}
-          >
-            Tu carrito está vacío.
-          </Text>
-        ) : (
-          <View>
-            <Button onPress={handleFinalizarCompra} title="Finalizar compra" />
-            <Button onPress={handleVaciarCarrito} title="Vaciar carrito" />
+        {cartItems.length === 0 && (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>Tu carrito está vacío.</Text>
           </View>
         )}
       </ScrollView>
+
+      {cartItems.length > 0 && (
+        <View style={styles.footer}>
+          <View style={styles.totalContainer}>
+            <Text style={styles.totalLabel}>Total:</Text>
+            <Text style={styles.totalAmount}>${total.toFixed(2)}</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.checkoutButton}
+            onPress={handleFinalizarCompra}
+          >
+            <Text style={styles.checkoutButtonText}>Finalizar Compra</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.clearButton}
+            onPress={handleVaciarCarrito}
+          >
+            <Text style={styles.clearButtonText}>Vaciar Carrito</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 };
@@ -212,6 +248,83 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     color: "#1f2937",
+  },
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 60,
+  },
+  emptyText: {
+    textAlign: "center",
+    fontSize: 16,
+    color: "#6b7280",
+  },
+  footer: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 30,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 10,
+  },
+  totalContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e5e7eb",
+  },
+  totalLabel: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "#1f2937",
+  },
+  totalAmount: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "#6366f1",
+  },
+  checkoutButton: {
+    backgroundColor: "#16a34a",
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: "center",
+    marginBottom: 12,
+    shadowColor: "#16a34a",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
+  },
+  checkoutButtonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+    letterSpacing: 0.5,
+  },
+  clearButton: {
+    backgroundColor: "#ef4444",
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: "center",
+    shadowColor: "#ef4444",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
+  },
+  clearButtonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+    letterSpacing: 0.5,
   },
 });
 

@@ -65,14 +65,21 @@ const Productos = () => {
     }, [fetchProductos, fetchUserRole])
   );
 
+  //Muestra detalle del producto
   const handleProductoPress = (producto: IProductos) => {
     setSelectedProducto(producto);
     setModalVisible(true);
   };
 
+  //cierra modal
   const handleCloseModal = () => {
     setModalVisible(false);
     setSelectedProducto(null);
+  };
+
+  //Recarga la pag cuando se elimina un producto
+  const handleProductDeleted = () => {
+    fetchProductos();
   };
 
   return (
@@ -130,6 +137,7 @@ const Productos = () => {
               producto={selectedProducto}
               onClose={handleCloseModal}
               isAdmin={isAdmin}
+              onProductDeleted={handleProductDeleted}
             />
           )}
         </View>

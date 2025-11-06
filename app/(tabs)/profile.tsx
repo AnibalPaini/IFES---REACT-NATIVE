@@ -46,9 +46,9 @@ const Profile = () => {
         <Card.Divider />
         <Text>Nombre: {user?.displayName || "No disponible"}</Text>
         <Text>Email: {user?.email || "No disponible"}</Text>
-        <View style={styles.button}>
+        {/* <View style={styles.button}>
           <Button title="Editar" onPress={handlerEditProfile} />
-        </View>
+        </View> */}
 
         <View style={styles.button}>
           <Button title="Cerrar sesión" onPress={handlerLogout} />
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontWeight: "bold",
     textAlign: "center",
-    marginTop: 20,
+    marginTop: 40,
     marginBottom: 20,
   },
   button: {

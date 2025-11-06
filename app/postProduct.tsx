@@ -1,11 +1,11 @@
 import Form from "@/components/Form";
 import Input from "@/components/Input";
 import { IProductos } from "@/types/IProductos";
+import { Link } from "expo-router";
 import { addDoc, collection, setDoc } from "firebase/firestore";
 import React, { useState } from "react";
-import { StyleSheet, View, Text } from 'react-native';
+import { Alert, StyleSheet, View } from "react-native";
 import { db } from "../firebase/config";
-import { Link } from "expo-router";
 
 const PostProduct: React.FC = () => {
   const [product, setProduct] = useState<IProductos>({
@@ -27,7 +27,8 @@ const PostProduct: React.FC = () => {
     try {
       const docRef = await addDoc(collection(db, "productos"), product);
       await setDoc(docRef, { ...product, id: docRef.id }, { merge: true });
-      //Agregar dialog de exito
+
+      // Limpiar formulario
       setProduct({
         id: "",
         nombre: "",
@@ -38,9 +39,20 @@ const PostProduct: React.FC = () => {
         categoria: "",
         stock: 0,
       });
+
+      // Mostrar alerta de éxito
+      Alert.alert("¡Éxito!", "Producto agregado correctamente", [
+        { text: "OK" },
+      ]);
+
       console.log("Producto agregado con ID:", docRef.id);
     } catch (e) {
       console.error("Error al agregar producto:", e);
+      Alert.alert(
+        "Error",
+        "No se pudo agregar el producto. Intenta nuevamente.",
+        [{ text: "OK" }]
+      );
     }
   };
 
